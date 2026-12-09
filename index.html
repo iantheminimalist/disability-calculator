@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Disability Calculator</title>
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+	<link rel="preconnect" href="https://fonts.gstatic.com">
+	<link href="https://fonts.googleapis.com/css2?family=Spartan:wght@400;700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="app.css">
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+	<script src="app.js" defer></script>
+</head>
+<body>
+	<header class="site-header">
+		<div class="container">
+			<h1>Disability Calculator</h1>
+			<p>Estimate a veteran's combined VA disability rating</p>
+		</div>
+	</header>
+
+	<div class="container mt-3">
+		<div class="disclaimer-banner" role="note">
+			<svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true" class="disclaimer-icon"><circle cx="11" cy="11" r="9.5" stroke="currentColor" stroke-width="1.8"/><path d="M11 10v5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="11" cy="6.6" r="1.2" fill="currentColor"/></svg>
+			<div>
+				<strong>This is not a VA website.</strong> This calculator is independent and is not affiliated with or endorsed by the U.S. Department of Veterans Affairs. It uses publicly available VA rating information, and its results are estimates only. Before filing a claim or making decisions, talk to an accredited Veterans Service Officer (VSO).
+				<a href="#siteDisclaimer">Read the full disclaimer</a>
+			</div>
+		</div>
+	</div>
+
+	<main class="container">
+		<section class="p-3">
+			<div class="d-flex align-items-baseline justify-content-between flex-wrap gap-2 section-head">
+				<h2 class="h3 mb-0">Veteran's Disabilities</h2>
+				<span class="dis-count" id="disCount"></span>
+			</div>
+
+			<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4" id="disGrid">
+				<div class="col" id="addCardCol">
+					<button type="button" id="addCardBtn" class="add-card">
+						<span class="add-card-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 3v16M3 11h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+						<span class="add-card-title">Add a disability</span>
+						<span class="add-card-sub">Pick a condition and its current rating</span>
+					</button>
+				</div>
+			</div>
+		</section>
+
+		<section class="p-3">
+			<h2 class="h3">Additions</h2>
+			<p class="section-intro">Radiculopathy or neuropathy that may also be claimable. When one applies, the possible rating assumes it is granted.</p>
+			<div id="additionsList"></div>
+		</section>
+
+		<section class="p-3">
+			<h2 class="h3"><label for="clientNotes">Notes about this client</label></h2>
+			<textarea id="clientNotes" class="client-notes" placeholder="Please write any notes about this client here" rows="4"></textarea>
+		</section>
+
+		<div class="text-center my-4">
+			<button id="calculateBtn" type="button" class="btn btn-primary btn-lg" disabled>Calculate!</button>
+			<p id="formAlert" class="form-alert">*Pick a condition and its current % on every card to calculate.</p>
+		</div>
+	</main>
+
+	<div class="modal fade" id="results" tabindex="-1" aria-labelledby="resultsTitle" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+			<div class="modal-content">
+				<div class="modal-header">
+					<div>
+						<h2 class="modal-title h5 fw-bold" id="resultsTitle">Rating results</h2>
+						<div class="results-date" id="resultsDate"></div>
+					</div>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<div id="resultsContent"></div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+					<button type="button" class="btn btn-primary" id="printBtn">
+						<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" class="me-1"><path d="M4 6V1.5h8V6M4 12H2.5A1.5 1.5 0 0 1 1 10.5v-3A1.5 1.5 0 0 1 2.5 6h11A1.5 1.5 0 0 1 15 7.5v3a1.5 1.5 0 0 1-1.5 1.5H12M4 9.5h8v5H4z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+						Print / Save as PDF
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<footer class="site-footer" id="siteDisclaimer">
+		<div class="container">
+			<h2 class="footer-title">Disclaimer</h2>
+			<ul class="disclaimer-list" id="disclaimerList"></ul>
+		</div>
+	</footer>
+
+	<div id="printArea"></div>
+
+	<template id="conditionCardTemplate">
+		<div class="col dis-col">
+			<form class="card dis-card h-100">
+				<div class="card-body d-flex flex-column">
+					<div class="d-flex justify-content-between align-items-center mb-3">
+						<span class="dis-card-label">Disability <span class="dis-card-num"></span></span>
+						<div class="d-flex align-items-center gap-2">
+							<span class="badge dis-side d-none"></span>
+							<button type="button" class="dis-remove" aria-label="Remove this disability" title="Remove"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+						</div>
+					</div>
+
+					<label class="form-label labeltxt" data-for="condition">Condition</label>
+					<select class="form-select mb-3" data-role="condition">
+						<option selected disabled value="Select">Select a condition</option>
+					</select>
+
+					<div class="dis-status mb-3">
+						<div class="form-check decision-toggle">
+							<input class="form-check-input" type="checkbox" data-role="decision-toggle">
+							<label class="form-check-label" data-for="decision-toggle">Add VA decision</label>
+						</div>
+						<div class="status-group d-none" role="radiogroup" aria-label="VA decision">
+							<input type="radio" class="btn-check" data-role="status-granted" value="granted" autocomplete="off" checked>
+							<label class="status-option status-granted" data-for="status-granted">Granted</label>
+							<input type="radio" class="btn-check" data-role="status-denied" value="denied" autocomplete="off">
+							<label class="status-option status-denied" data-for="status-denied">Denied</label>
+							<input type="radio" class="btn-check" data-role="status-deferred" value="deferred" autocomplete="off">
+							<label class="status-option status-deferred" data-for="status-deferred">Deferred</label>
+						</div>
+						<div class="status-help d-none"></div>
+					</div>
+
+					<div class="row g-2 mb-3">
+						<div class="col-4">
+							<div class="dis-stat">
+								<label class="dis-stat-label" data-for="current">Current %</label>
+								<select class="form-select form-select-sm dis-current" data-role="current">
+									<option value="0">0</option>
+									<option value="10">10</option>
+									<option value="20">20</option>
+									<option value="30">30</option>
+									<option value="40">40</option>
+									<option value="50">50</option>
+									<option value="60">60</option>
+									<option value="70">70</option>
+									<option value="80">80</option>
+									<option value="90">90</option>
+									<option value="100">100</option>
+									<option selected disabled value="Select">--</option>
+								</select>
+							</div>
+						</div>
+						<div class="col-4">
+							<div class="dis-stat">
+								<span class="dis-stat-label">Max %</span>
+								<span class="stat-value" data-role="max">--</span>
+							</div>
+						</div>
+						<div class="col-4">
+							<div class="dis-stat">
+								<span class="dis-stat-label">Increase</span>
+								<span class="stat-value" data-role="increase">--</span>
+							</div>
+						</div>
+					</div>
+
+					<div class="dis-notes mt-auto"></div>
+				</div>
+			</form>
+		</div>
+	</template>
+</body>
+</html>
